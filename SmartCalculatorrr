@@ -1,0 +1,111 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.io.*;
+
+class SmartCalculator extends JFrame {
+
+    JTextField display;
+    String num1 = "", operator = "";
+
+    SmartCalculator() {
+        setTitle("Smart Utility Calculator");
+        setSize(400, 500);
+        setLayout(new BorderLayout());
+
+        display = new JTextField();
+        display.setFont(new Font("Arial", Font.BOLD, 20));
+        add(display, BorderLayout.NORTH);
+
+        JPanel panel = new JPanel();
+        panel.setLayout(new GridLayout(5, 4));
+
+        String buttons[] = {
+                "7","8","9","/",
+                "4","5","6","*",
+                "1","2","3","-",
+                "0",".","=","+",
+                "C","√","x²","Log"
+        };
+
+        for (String text : buttons) {
+            JButton btn = new JButton(text);
+            btn.addActionListener(e -> handleClick(text));
+            panel.add(btn);
+        }
+
+        add(panel, BorderLayout.CENTER);
+
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setVisible(true);
+    }
+
+    void handleClick(String val) {
+        try {
+            switch (val) {
+                case "+":
+                case "-":
+                case "*":
+                case "/":
+                    num1 = display.getText();
+                    operator = val;
+                    display.setText("");
+                    break;
+
+                case "=":
+                    double n1 = Double.parseDouble(num1);
+                    double n2 = Double.parseDouble(display.getText());
+                    double result = 0;
+
+                    switch (operator) {
+                        case "+": result = n1 + n2; break;
+                        case "-": result = n1 - n2; break;
+                        case "*": result = n1 * n2; break;
+                        case "/": result = n2 != 0 ? n1 / n2 : 0;
+                    }
+
+                    display.setText("" + result);
+                    saveHistory(n1 + " " + operator + " " + n2 + " = " + result);
+                    break;
+
+                case "C":
+                    display.setText("");
+                    break;
+
+                case "√":
+                    double sqrt = Math.sqrt(Double.parseDouble(display.getText()));
+                    display.setText("" + sqrt);
+                    break;
+
+                case "x²":
+                    double sq = Math.pow(Double.parseDouble(display.getText()), 2);
+                    display.setText("" + sq);
+                    break;
+
+                case "Log":
+                    double log = Math.log10(Double.parseDouble(display.getText()));
+                    display.setText("" + log);
+                    break;
+
+                default:
+                    display.setText(display.getText() + val);
+            }
+        } catch (Exception e) {
+            display.setText("Error");
+        }
+    }
+
+    void saveHistory(String data) {
+        try {
+            FileWriter fw = new FileWriter("history.txt", true);
+            fw.write(data + "\n");
+            fw.close();
+        } catch (Exception e) {
+            System.out.println("Error saving history");
+        }
+    }
+
+    public static void main(String[] args) {
+        new SmartCalculator();
+    }
+}
